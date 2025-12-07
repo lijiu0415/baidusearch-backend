@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <input type="text" id="keyword" placeholder="输入关键词">
+    <button onclick="search()">搜索</button>
+    <div id="result"></div>
+
+    <script>
+        function search() {
+            const keyword = document.getElementById("keyword").value;
+            // 请求后端接口（后端在3000端口）
+            fetch(`http://localhost:3000/search?wd=${encodeURIComponent(keyword)}`)
+                .then(res => res.json())
+                .then(data => {
+                    // 渲染结果到页面
+                    let html = "";
+                    data.forEach(item => {
+                        html += `<div>
+                            <h3><a href="${item.url}" target="_blank">${item.title}</a></h3>
+                            <p>${item.desc}</p>
+                        </div>`;
+                    });
+                    document.getElementById("result").innerHTML = html;
+                });
+        }
+    </script>
+</body>
+</html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>百度一下，你就知道</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+            background-color: #fff;
+        }
+        /* 头部导航样式 */
+        .header {
+            height: 60px;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        .header-left span,
+        .header-right span {
+            margin-right: 15px;
+            font-size: 13px;
+            color: #333;
+            cursor: pointer;
+        }
+        .header-left span:hover,
+        .header-right span:hover {
+            color: #4e6ef2;
+            text-decoration: underline;
+        }
+        /* 首页主体样式 */
+        .main-index {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 100px;
+        }
+        .logo {
+            width: 270px;
+            height: 129px;
+            margin-bottom: 25px;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            width: 550px;
+            height: 44px;
+            border: 1px solid #dcdcdc;
+            border-radius: 24px;
+            padding: 0 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .search-box:hover {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .search-box input {
+            flex: 1;
+            height: 100%;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            padding: 0 5px;
+        }
+        .search-btn {
+            margin-top: 30px;
+            padding: 10px 20px;
+            border: none;
+            background-color: #4e6ef2;
+            color: #fff;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .search-btn:hover {
+            background-color: #4662d9;
+        }
+        /* 结果页主体样式 */
+        .main-result {
+            padding: 20px 120px;
+        }
+        .top-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .top-bar img {
+            width: 100px;
+            height: 40px;
+            margin-right: 20px;
+        }
+        .top-bar input {
+            width: 400px;
+            height: 40px;
+            border: 1px solid #dcdcdc;
+            border-radius: 20px;
+            padding: 0 15px;
+            font-size: 16px;
+            outline: none;
+        }
+        .result-stats {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .result-item {
+            margin-bottom: 25px;
+            padding: 10px 0;
+        }
+        .result-title {
+            font-size: 18px;
+            color: #1a0dab;
+            text-decoration: none;
+            line-height: 1.5;
+        }
+        .result-title:hover {
+            text-decoration: underline;
+        }
+        .result-url {
+            color: #008000;
+            font-size: 14px;
+            margin: 5px 0;
+            word-break: break-all;
+        }
+        .result-desc {
+            color: #333;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .empty-result {
+            text-align: center;
+            padding: 50px 0;
+            color: #666;
+            font-size: 16px;
+        }
+        .loading {
+            text-align: center;
+            padding: 50px 0;
+            color: #666;
+            font-size: 16px;
+        }
+        /* 隐藏元素样式 */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航（首页和结果页共用） -->
+    <div class="header">
+        <div class="header-left">
+            <span>新闻</span>
+            <span>hao123</span>
+            <span>地图</span>
+            <span>贴吧</span>
+            <span>视频</span>
+            <span>图片</span>
+        </div>
+        <div class="header-right">
+            <span>设置</span>
+            <span>登录</span>
+        </div>
+    </div>
+
+    <!-- 首页内容 -->
+    <div class="main-index" id="index-page">
+        <img class="logo" src="https://www.baidu.com/img/PCtm_d9c8750bed0b3c7d089fa7d55720d6cf.png" alt="百度logo">
+        <div class="search-box">
+            <input type="text" id="index-keyword" placeholder="请输入搜索关键词">
+        </div>
+        <button class="search-btn" onclick="doSearch()">百度一下</button>
+    </div>
+
+    <!-- 结果页内容（默认隐藏） -->
+    <div class="main-result hidden" id="result-page">
+        <div class="top-bar">
+            <img src="https://www.baidu.com/img/PCtm_d9c8750bed0b3c7d089fa7d55720d6cf.png" alt="百度logo">
+            <input type="text" id="result-keyword" placeholder="请输入搜索关键词">
+        </div>
+        <div class="result-stats" id="result-stats">正在加载...</div>
+        <div id="result-container" class="loading">努力检索中...</div>
+    </div>
+
+    <script>
+        // 解析URL参数（判断是否是搜索结果页）
+        const params = new URLSearchParams(window.location.search);
+        const keyword = params.get('wd') || '';
+
+        // 页面初始化：如果有关键词，显示结果页；否则显示首页
+        window.onload = function() {
+            if (keyword) {
+                document.getElementById('index-page').classList.add('hidden');
+                document.getElementById('result-page').classList.remove('hidden');
+                document.getElementById('result-keyword').value = keyword;
+                loadResults(); // 加载搜索结果
+            } else {
+                document.getElementById('index-page').classList.remove('hidden');
+                document.getElementById('result-page').classList.add('hidden');
+                // 首页回车搜索
+                document.getElementById('index-keyword').addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') doSearch();
+                });
+            }
+
+            // 结果页回车重新搜索
+            document.getElementById('result-keyword').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    const newKeyword = this.value.trim();
+                    if (newKeyword) {
+                        window.location.href = `?wd=${encodeURIComponent(newKeyword)}`;
+                    }
+                }
+            });
+        };
+
+        // 首页搜索函数
+        function doSearch() {
+            const keyword = document.getElementById('index-keyword').value.trim();
+            if (!keyword) {
+                alert('请输入搜索关键词');
+                return;
+            }
+            // 跳转到当前页面并携带关键词参数
+            window.location.href = `?wd=${encodeURIComponent(keyword)}`;
+        }
+
+        // 模拟搜索结果（实际项目中替换为后端接口请求）
+        async function loadResults() {
+            const container = document.getElementById('result-container');
+            const stats = document.getElementById('result-stats');
+
+            try {
+                // 模拟网络请求延迟（1秒）
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                // 模拟搜索结果（实际项目中替换为后端接口请求：fetch('http://localhost:3000/search?wd='+keyword)）
+                const mockResults = [
+                    {
+                        title: "Python 教程 - 菜鸟教程",
+                        url: "https://www.runoob.com/python/python-tutorial.html",
+                        desc: "Python 是一种解释型、高级编程语言，具有简洁的语法和强大的功能。本教程从基础语法开始，逐步讲解Python的数据类型、控制语句、函数、模块、文件操作等核心知识点..."
+                    },
+                    {
+                        title: "Python 官方网站",
+                        url: "https://www.python.org/",
+                        desc: "Python 官方提供的最新资讯、文档、下载资源。Python是一种面向对象的编程语言，广泛应用于数据分析、人工智能、Web开发等领域..."
+                    },
+                    {
+                        title: "Python 入门到精通 - 黑马程序员",
+                        url: "https://www.itheima.com/course/python.html",
+                        desc: "本课程适合零基础学员，从Python环境搭建开始，手把手教你掌握Python核心语法、爬虫、数据分析、Web开发等实战技能，配套海量练习题和项目案例..."
+                    },
+                    {
+                        title: "Python 爬虫教程 - 手把手教你爬取网页数据",
+                        url: "https://blog.csdn.net/weixin_45792450/article/details/123456789",
+                        desc: "本文详细讲解Python爬虫的基本原理、requests库使用、BeautifulSoup解析HTML、反爬策略应对等内容，适合初学者快速入门爬虫开发..."
+                    }
+                ];
+
+                // 筛选包含关键词的结果（模拟真实搜索）
+                const filteredResults = mockResults.filter(item =>
+                    item.title.includes(keyword) || item.desc.includes(keyword)
+                );
+
+                // 更新统计信息
+                stats.textContent = `约 ${filteredResults.length} 条结果（耗时0.05秒）`;
+
+                // 渲染结果
+                if (filteredResults.length === 0) {
+                    container.innerHTML = '<div class="empty-result">未找到相关结果</div>';
+                    return;
+                }
+
+                let html = '';
+                filteredResults.forEach(item => {
+                    html += `
+                        <div class="result-item">
+                            <a class="result-title" href="${item.url}" target="_blank">${item.title}</a>
+                            <div class="result-url">${item.url}</div>
+                            <div class="result-desc">${item.desc}</div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            } catch (error) {
+                container.innerHTML = `<div class="empty-result">请求失败：${error.message}</div>`;
+                stats.textContent = '';
+            }
+        }
+    </script>
+</body>
+</html>
