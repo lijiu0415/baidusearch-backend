@@ -3,6 +3,61 @@
 <head>
     <meta charset="UTF-8">
     <title>百度一下</title>
+    </head>
+<body>
+
+    <input type="text" id="keywordInput" placeholder="输入搜索关键词">
+    <button onclick="searchBaidu()">搜索</button>
+    <div id="resultContainer"></div>
+
+
+    <script>
+
+        async function searchBaidu() {
+
+            const keyword = document.getElementById("keywordInput").value.trim();
+            if (!keyword) {
+                alert("请输入搜索关键词");
+                return;
+            }
+
+            try {
+
+                const response = await fetch('http://localhost:8000/api/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ keyword: keyword }),
+                });
+
+
+                const result = await response.json();
+                const resultContainer = document.getElementById("resultContainer");
+
+                if (result.code === 200) {
+
+                    resultContainer.innerHTML = result.data.map(item => `
+                        <div style="margin: 10px 0; padding: 10px; border: 1px solid #eee;">
+                            <h3><a href="${item.url}" target="_blank">${item.title}</a></h3>
+                            <p>${item.description || '无描述'}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    resultContainer.innerHTML = `<p style="color: red;">${result.msg}</p>`;
+                }
+            } catch (error) {
+                document.getElementById("resultContainer").innerHTML = `<p style="color: red;">请求失败：${error.message}</p>`;
+            }
+        }
+
+
+        document.getElementById("keywordInput").addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') searchBaidu();
+        });
+    </script>
+</body>
+</html>
       <style>
         * {
             margin: 0;
